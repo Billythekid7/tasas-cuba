@@ -1,0 +1,24 @@
+{
+  "fecha": "2026-12-27",
+  "hora_cuba": "13:34:48",
+  "fuente": "elTOQUE (tasa de referencia)",
+  "moneda": "CUP",
+  "tasas": [
+    {
+      "nombre": "dolar USD",
+      "valor": 970.0
+    },
+    {
+      "nombre": "euro EUR",
+      "valor": 1005.0
+    },
+    {
+      "nombre": "Zelle",
+      "valor": 972.3
+    },
+    {
+      "nombre": "Clasica",
+      "valor": 935.63
+    }
+  ]
+}
