@@ -19,15 +19,16 @@ jobs:
           import json
           d = json.load(open("/tmp/r.json"))
           v = {t["moneda"]: t["valor"] for t in d["tasas"]}
-          nombres = {"USD": "dolar USD", "EUR": "euro EUR", "ZELLE": "Zelle", "CLA": "Clasica"}
-          salida = {
-              "fecha": d["fecha"],
-              "hora_cuba": d["hora"],
-              "fuente": "elTOQUE (tasa de referencia)",
-              "moneda": "CUP",
-              "tasas": [{"nombre": n, "valor": v[c]} for c, n in nombres.items() if c in v],
-          }
-          json.dump(salida, open("tasas-cuba.json", "w"), indent=2)
+          monedas = [("USD", "💵 Dólar"), ("EUR", "💶 Euro"), ("ZELLE", "📲 Zelle"), ("CLA", "💳 Clásica")]
+          def num(x):
+              return str(int(x)) if x == int(x) else str(x)
+          a, m, dia = d["fecha"].split("-")
+          lineas = ["📰 TASAS EN CUBA HOY"]
+          lineas += [f"{n}: {num(v[c])} CUP" for c, n in monedas if c in v]
+          lineas += [f"🗓️ {dia}/{m}/{a}, {d['hora'][:5]} hora de Cuba", "📌 Fuente: elTOQUE"]
+          salida = {"noticia": "\n".join(lineas)}
+          with open("tasas-cuba.json", "w", encoding="utf-8") as f:
+              json.dump(salida, f, indent=2, ensure_ascii=False)
           PY
       - name: Guardar
         run: |
