@@ -1,0 +1,37 @@
+name: Tasas Cuba
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Pedir tasas a elTOQUE
+        env:
+          TOKEN: ${{ secrets.ELTOQUE_TOKEN }}
+        run: |
+          curl -fsS -H "Authorization: Bearer $TOKEN" https://tasas.eltoque.com/v2/tasas -o /tmp/r.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/r.json"))
+          v = {t["moneda"]: t["valor"] for t in d["tasas"]}
+          nombres = {"USD": "dolar USD", "EUR": "euro EUR", "ZELLE": "Zelle", "CLA": "Clasica"}
+          salida = {
+              "fecha": d["fecha"],
+              "hora_cuba": d["hora"],
+              "fuente": "elTOQUE (tasa de referencia)",
+              "moneda": "CUP",
+              "tasas": [{"nombre": n, "valor": v[c]} for c, n in nombres.items() if c in v],
+          }
+          json.dump(salida, open("tasas-cuba.json", "w"), indent=2)
+          PY
+      - name: Guardar
+        run: |
+          git config user.name "tasas-bot"
+          git config user.email "actions@github.com"
+          git add tasas-cuba.json
+          git diff --cached --quiet || (git commit -m "Actualizar tasas" && git push)
